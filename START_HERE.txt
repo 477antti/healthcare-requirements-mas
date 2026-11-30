@@ -1,0 +1,44 @@
+Requirements Studio
+Qingqi Shi · Design of a Multi-Agent System for Requirements Elicitation in Healthcare Applications
+
+快速开始（Windows / PyCharm）
+1. 解压整个文件夹到原论文 PyCharm 项目中。使用以前成功跑通 Gemini 的项目解释器。
+2. 在 PyCharm 中右键 studio.py，选择 Run。若项目使用根目录下的 .venv，也可以双击 Start_Studio.pyw。浏览器会自动打开。
+3. 选 Live sandbox，输入一段模拟需求，点 Run workflow。首次使用时可以直接输入 Gemini key，也可以先按下面的方法设置默认密钥。要复用 D7 的原始需求，可点 Start from 旁的 D7。这会新建一次运行。
+4. 当左侧 Human input 高亮时，在问题下填写模拟回答。可以只答其中一个，再点 Submit answers and continue。若没有生成待回答问题，原流程会按实际结果结束或停下。
+5. 要讲论文里已经发生过的例子，切换到 D7 walkthrough，点 Play walkthrough；也可以点左侧任意一步。只看回放，双击 Walkthrough.html 即可。
+6. 演示完点右上角 Close studio。新记录在本目录的 demo_runs 中，和论文实验分开。
+
+
+Windows 首次配置：安装好 Python 及 requirements.txt 中的依赖后，双击 Set_Demo_Key.pyw，把单独收到的演示 key 粘贴到遮蔽输入框后点 OK。若 Studio 已打开，点 Close studio 后重新启动。以后在 Live sandbox 看到 Key available in this session，可留空密钥框，直接点 Run workflow。这个标签只表明本机有密钥，首次成功调用后才能确认其有效。
+设置保存在当前 Windows 账户的用户环境变量 REQUIREMENTS_STUDIO_API_KEY。同一账户下的程序可以读取这个变量。只向导师单独提供演示专用密钥。更换或删除默认值时再打开 Set_Demo_Key.pyw。直接在网页中输入的密钥只在当前 Studio 会话中使用。
+macOS / Linux 可以在当前终端中设置 REQUIREMENTS_STUDIO_API_KEY，然后从同一终端运行 studio.py。也可以直接在网页中输入，只用于当次会话。
+
+旧版里如果有暂停到一半的运行，要接着跑就用当时那一版。程序恢复前会核对源码的文件指纹，改过注释也会算作另一版。
+1. 打开 studio.py，搜索 def start(self, data, resume)。点 Run workflow 时，这里收到原始陈述和本轮密钥。提交澄清回答时，同一个函数改走 resume 分支。会话交给 work 方法启动子进程。
+2. 打开 model_worker.py，搜索 workflow.main()。看它上面的四行赋值：原型从网页表单读初始陈述、密钥和人工回答，写证据文件的同时通知网页。
+3. 打开 workflow_source.py，先找 build_graph，再看 question_review_gate。比如你刚跑的候补预约案例，生成了三个问题，问题审查没有提出异议，流程走到 human。另一个案例的问题列表为空，则可以直接结束。
+4. 找 human_node。它把每条非空人工回答写入新的 S1、S2 等来源，并保留对应的问题编号。空白回答不会产生一个新来源。有文字也可能仍然没有决策，例如“I do not know”。
+5. 找 Runner.step。COMMON 与 TASKS 构成给模型的提示，materials 选取本阶段需要的材料。返回内容先按结构解析，再由 check_links 比对引文与来源，最后写入 call_*_result.json。
+6. 回到网页的 Update draft，对照新来源、更新后的需求和未决缺口。Checker 在 check_update 阶段给出检查意见。打开 build_graph 可以看到，有意见时可以进入 revise，没有意见时进入 finish。最终是否认可需求由人决定。
+
+论文案例和新输入
+Case explorer 展示 F1/F2/F3 的 15 次正式尝试。点矩阵里的 ✓ 或 × 可以看该次运行在该阶段保存的结果。选择 F1-C1 至 C5，可以看到对应的来源和草案条目。论文评分标准只出现在历史分析界面，模型的输入不含评分标准。
+Live sandbox 允许自由输入、载入既有案例原文或从四个主题和三种需求模式组合示例。可以在发送前修改文字。所有新调用都保存在 demo_runs 中。即使用了 F1 原文，新的运行也属于演示数据。
+
+Presenting the prototype
+Case explorer opens on the formal evaluation. Select a case, then a recorded attempt or a stage cell. Evaluation notes explain the case-specific assessment; Stage evidence opens the matching archived output or failure record. For F1, C1–C5 link to supporting excerpts across the draft. These links illustrate the draft-level judgment in Table 6. They are not instructions passed to Gemini. F2 highlights exact quotation mismatches; F3 connects stakeholder conflict to the operator reply and available update. Select Try this input to copy only the initial case statement into the live sandbox. The sandbox runs the multi-agent engine. Both systems’ archived results are available in Case explorer.
+
+Open Walkthrough.html to replay the archived D7 development run offline. No Python setup or API key is needed for this mode. Use Next or Play walkthrough. In the operator step, reveal the recorded reply. In Update draft, inspect REQ-6, its source S1, and the remaining gap G2.
+
+For a new run, extract the entire folder. In the Python environment used for the thesis, run studio.py from your IDE. On Windows you can also open Start_Studio.pyw. If you use a fresh Python 3.12 environment, install the packages listed in requirements.txt first. The supplied list gives the versions used to exercise this interface. The archived formal run used LangGraph 1.2.22, langchain-google-genai 4.5.0, langchain-core 1.8.1, langgraph-checkpoint-sqlite 3.1.3 and Pydantic 2.14.3.
+
+On Windows, open Set_Demo_Key.pyw once and paste the dedicated key sent separately. Close and reopen Studio after changing the setting. It is stored as a user environment variable accessible to applications running under your account. Use the same setup tool to replace or remove it. On macOS or Linux, set REQUIREMENTS_STUDIO_API_KEY in the environment from which you start studio.py. An existing GOOGLE_API_KEY is also supported.
+
+Choose Live sandbox, enter synthetic stakeholder text, and select Run workflow. If the key box says Key available in this session, leave it empty. You may also type a key to use for this session. The workflow sends prompts to Gemini and uses your account's quota. It retains the archived model setting gemini-3.5-flash-lite. Use the workflow on the same computer where you launch it. Selecting D7 and then Run workflow starts a new model run whose output may differ from the recording.
+
+As each model call begins, its stage lights up. Select a completed stage to inspect its output. Select Current stage to follow the active call again. When the program pauses for operator input, enter any available synthetic answers and continue. An unanswered question can stay open. On later launches, use Resume a paused run to retrieve its saved questions. The original workflow checks the code and dependency versions before resumption.
+
+The live engine uses the same workflow logic and prompts as the archived multi-agent workflow_source.py from the formal F1 run 20261125T102553Z_cdd04ce2.  Resume a paused run in the edition that created it. New live runs are saved under demo_runs; finish or stop states describe workflow execution. Final approval remains with a human.
+
+If the app reports a missing package, open studio.py in the thesis interpreter or install requirements.txt in a fresh environment. If the provider rejects a call, check the key, access to the configured model and quota. 
