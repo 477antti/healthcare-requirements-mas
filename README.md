@@ -1,2 +1,1 @@
-# healthcare-requirements-mas
-A multi-agent prototype for requirements elicitation in healthcare applications.
+For detailed installation instructions and demonstration guidance, please refer to START_HERE.txt.
